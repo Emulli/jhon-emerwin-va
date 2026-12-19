@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Emerwin | Virtual Assistant & Video Editor</title>
+    
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Montserrat:wght@300;400;600;800&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Cinzel', 'serif'],
+                        body: ['Montserrat', 'sans-serif'], 
+                    },
+                    colors: {
+                        gold: '#F4C430', 
+                        dark: '#050505', 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .marquee-container { overflow: hidden; white-space: nowrap; position: relative; }
+        .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .fade-in { animation: fadeIn 1.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        .texture-rough {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #141414, #050505);
+        }
+        .texture-rough::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.35; 
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+            pointer-events: none;
+        }
+        .texture-rough > * { position: relative; z-index: 10; }
+
+        /* --- ORBIT SYSTEM ANIMATIONS --- */
+        #orbit-scaler {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: scale(1);
+            opacity: 1;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            z-index: 0;
+        }
+        .is-moving #orbit-scaler {
+            transform: scale(0.2);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.2s ease;
+        }
+        .orbit-system {
+            position: absolute;
+            top: -150px; left: -150px;
+            width: 300px; height: 300px;
+            border: 1px dashed rgba(244, 196, 48, 0.25);
+            border-radius: 50%;
+            animation: orbit-spin 25s linear infinite;
+        }
+        @keyframes orbit-spin { 100% { transform: rotate(360deg); } }
+        .orbit-node {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 76px; height: 30px;
+            margin-top: -15px; margin-left: -38px;
+        }
+        .node-1 { transform: rotate(0deg) translate(150px); }
+        .node-2 { transform: rotate(60deg) translate(150px); }
+        .node-3 { transform: rotate(120deg) translate(150px); }
+        .node-4 { transform: rotate(180deg) translate(150px); }
+        .node-5 { transform: rotate(240deg) translate(150px); }
+        .node-6 { transform: rotate(300deg) translate(150px); }
+        .node-unrotate { width: 100%; height: 100%; }
+        .node-inner {
+            width: 100%; height: 100%;
+            background: #0f1014;
+            border: 1px solid rgba(244, 196, 48, 0.5);
+            border-radius: 15px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: #F4C430; font-family: monospace;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 15px rgba(244, 196, 48, 0.15);
+            animation: orbit-unspin 25s linear infinite;
+        }
+        @keyframes orbit-unspin { 100% { transform: rotate(-360deg); } }
+    </style>
+</head>
+<body class="bg-dark text-white font-body selection:bg-gold selection:text-black antialiased relative overflow-x-hidden w-full">
+
+    <main class="relative w-full overflow-hidden flex flex-col min-h-screen">
+        
+        <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[12vw] font-heading font-bold text-white/10 whitespace-nowrap select-none tracking-widest z-0 pointer-events-none">
+            PRECISION
+        </div>
+
+        <nav class="fixed w-full z-50 bg-dark/80 backdrop-blur-md border-b border-white/10">
+            <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=jhon.emerwin05@gmail.com" target="_blank" class="text-xs tracking-[0.2em] uppercase hover:text-gold transition duration-300">
+                    Contact Me
+                </a>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <header class="relative min-h-screen flex flex-col justify-center items-center text-center px-4 overflow-hidden pt-10 z-10 w-full">
+            
+            <div class="absolute inset-0 flex justify-center items-center pointer-events-none z-0 overflow-hidden">
+                <div class="w-[150%] md:w-[120vw] h-[60vh] backdrop-blur-lg bg-dark/40" style="-webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%); mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);"></div>
+            </div>
+
+            <div class="relative z-10 fade-in" style="animation-delay: 0.2s;">
+                <p class="text-gold text-sm tracking-[0.3em] uppercase mb-4 drop-shadow-md">Virtual Assistant & Video Editor</p>
+                <h1 class="font-heading text-5xl md:text-7xl lg:text-8xl mb-6 leading-tight drop-shadow-2xl">
+                    Clips That Stop <br> <span class="text-gold">THE SCROLL.</span>
+                </h1>
+                <p class="text-neutral-400 max-w-lg mx-auto text-sm md:text-base leading-relaxed mb-10 drop-shadow-md">
+                    I help creators and busy business owners with short-form video editing, long-form edits, and reliable day-to-day admin support.
+                    <br>Fast turnaround, clear communication, and polished results you can count on.
+                </p>
+                <a href="#work" class="inline-block border border-gold bg-dark/50 backdrop-blur-sm text-gold px-10 py-3 text-xs tracking-[0.2em] hover:bg-gold hover:text-black transition duration-300 uppercase">
+                    View Samples
+                </a>
+            </div>
+        </header>
+
+        <!-- MARQUEE -->
+        <div class="bg-white text-black py-3 border-y border-white overflow-hidden marquee-container relative z-10 w-full">
+            <div class="marquee-content font-heading text-sm font-bold tracking-[0.1em] uppercase">
+                 // SHORT-FORM VIDEO EDITING // REELS & TIKTOK CLIPS // LONG-FORM EDITING // VIRTUAL ASSISTANCE // SHORT-FORM VIDEO EDITING // REELS & TIKTOK CLIPS // LONG-FORM EDITING // VIRTUAL ASSISTANCE //
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <section id="about" class="py-24 container mx-auto px-6 max-w-4xl relative z-10 bg-dark/40 backdrop-blur-sm rounded-3xl mt-12 mb-12 border border-white/5">
+            
+            <div class="flex justify-center mt-16 mb-40 relative z-50">
+                <div class="w-32 h-32 md:w-40 md:h-40 relative" id="profile-container">
+                    <div id="profile-pic" class="w-32 h-32 md:w-40 md:h-40 rounded-full p-1 border border-gold/50 bg-dark absolute inset-0 cursor-grab touch-none shadow-[0_0_30px_rgba(244,196,48,0.1)] hover:scale-105 will-change-transform z-50 transition-transform duration-300">
+                        
+                        <div id="orbit-scaler">
+                            <div class="orbit-system">
+                                <div class="orbit-node node-1"><div class="node-unrotate" style="transform: rotate(0deg)"><div class="node-inner">CAPCUT</div></div></div>
+                                <div class="orbit-node node-2"><div class="node-unrotate" style="transform: rotate(-60deg)"><div class="node-inner">CANVA</div></div></div>
+                                <div class="orbit-node node-3"><div class="node-unrotate" style="transform: rotate(-120deg)"><div class="node-inner">DRIVE</div></div></div>
+                                <div class="orbit-node node-4"><div class="node-unrotate" style="transform: rotate(-180deg)"><div class="node-inner">CALENDAR</div></div></div>
+                                <div class="orbit-node node-5"><div class="node-unrotate" style="transform: rotate(-240deg)"><div class="node-inner">GMAIL</div></div></div>
+                                <div class="orbit-node node-6"><div class="node-unrotate" style="transform: rotate(-300deg)"><div class="node-inner">CLAUDE, GEMINI</div></div></div>
+                            </div>
+                        </div>
+
+                        <img src="profile.jpg" alt="Emerwin" class="w-full h-full object-cover rounded-full pointer-events-none select-none relative z-10 bg-dark">
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center space-y-8 mb-20 relative z-10">
+                <h2 class="font-heading text-3xl text-white">About Me</h2>
+                <div class="w-16 h-1 bg-gold mx-auto"></div>
+                
+                <div class="text-neutral-300 leading-relaxed text-lg space-y-6 drop-shadow-md">
+                    <p>Hi, I'm Jhon Emerwin, a virtual assistant and video editor who turns raw footage into short, engaging clips made for Reels, TikTok, and YouTube Shorts.</p>
+                    <p>My specialty is short-form editing: strong hooks, clean cuts, captions, and pacing that keeps people watching. I can also handle long-form videos, and I support your day-to-day with scheduling, file organization, inbox help, and documents so your work stays on track.</p>
+                    <p>I'm a fast, adaptable learner, always ready to pick up the tools and skills your business needs.</p>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-16">
+                <h3 class="text-center text-gold text-xs tracking-[0.2em] uppercase mb-10 drop-shadow-md">Technical Arsenal</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                    <div class="texture-rough border border-white/10 p-6 rounded hover:border-gold/40 transition duration-300 shadow-xl">
+                        <div class="font-bold text-white mb-1">CapCut</div>
+                        <div class="text-xs text-neutral-400">Video Editing</div>
+                    </div>
+                    <div class="texture-rough border border-white/10 p-6 rounded hover:border-gold/40 transition duration-300 shadow-xl">
+                        <div class="font-bold text-white mb-1">Google Drive</div>
+                        <div class="text-xs text-neutral-400">File Management</div>
+                    </div>
+                    <div class="texture-rough border border-white/10 p-6 rounded hover:border-gold/40 transition duration-300 shadow-xl">
+                        <div class="font-bold text-white mb-1">Canva</div>
+                        <div class="text-xs text-neutral-400">Thumbnails & Graphics</div>
+                    </div>
+                    <div class="texture-rough border border-white/10 p-6 rounded hover:border-gold/40 transition duration-300 shadow-xl">
+                        <div class="font-bold text-white mb-1">Google Workspace</div>
+                        <div class="text-xs text-neutral-400">Admin & Tracking</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORK: single portrait showcase (template) -->
+        <section id="work" class="py-24 bg-neutral-900/80 relative z-10 border-y border-white/5 backdrop-blur-md">
+            <div class="container mx-auto px-6">
+                <h2 class="font-heading text-center text-3xl mb-16 tracking-widest text-white drop-shadow-lg">Sample Work</h2>
+
+                <div class="group relative grid md:grid-cols-2 gap-10 items-center">
+                    
+                    <div class="md:order-1 space-y-6 md:text-right">
+                        <div class="text-gold text-xs tracking-[0.2em] uppercase drop-shadow-md">Short-Form Video</div>
+                        <h3 class="font-heading text-3xl drop-shadow-lg">Featured Clips</h3>
+                        <!-- EDIT: change this text anytime -->
+                        <p class="text-neutral-300 leading-relaxed drop-shadow-md">
+                            A selection of my short-form edits, built for Reels, TikTok, and YouTube Shorts. Expect strong hooks, tight cuts, dynamic captions, and sound design that keeps viewers watching to the last second. Swipe through to see my style, pacing, and range.
+                        </p>
+                        <div class="pt-4 flex flex-col md:items-end gap-2">
+                            <button onclick="openGrid()" class="text-white text-xs border-b border-white pb-1 hover:text-gold hover:border-gold transition inline-block drop-shadow-md">
+                                VIEW MORE SAMPLES
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:order-2 w-full">
+                        <div class="max-w-md mx-auto bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden shadow-2xl">
+                        
+                            <div class="p-6 border-b border-neutral-800 flex justify-between items-center bg-black">
+                                <div>
+                                    <div class="text-gold text-xs font-bold tracking-[0.2em] mb-1">
+                                        VIDEO SHOWCASE
+                                    </div>
+                                    <h2 class="text-2xl font-bold text-white font-heading tracking-wide">
+                                        SAMPLE REEL
+                                    </h2>
+                                </div>
+                                <div id="clipBadge" class="bg-gold/10 border border-gold/20 text-gold px-3 py-1 text-xs tracking-widest rounded">
+                                    CLIPS
+                                </div>
+                            </div>
+
+                            <div class="bg-black/40 p-3">
+                                <div class="relative aspect-[9/16] bg-black rounded overflow-hidden border border-white/5 group/slider">
+                                    <!-- TO ADD MORE CLIPS: copy a whole "CLIP" block below and paste it after the last one. Dots, badge and the popup grid update automatically. -->
+
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/1.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/3.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/Reel2.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/Murphy 2.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/Jessie 1.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/Murphy 1.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/reel1.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/Edit3.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+                                    <!-- ===== CLIP ===== -->
+                                    <div class="clip-slide absolute inset-0">
+                                        <video src="clips/Jessie 2.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                                    </div>
+
+                                    <button onclick="changeClip(-1)" aria-label="left" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-gold text-white hover:text-black p-2 rounded-full backdrop-blur-sm transition-all opacity-100 md:opacity-0 group-hover/slider:opacity-100 border border-white/10 cursor-pointer z-20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                    </button>
+                                    <button onclick="changeClip(1)" aria-label="right" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-gold text-white hover:text-black p-2 rounded-full backdrop-blur-sm transition-all opacity-100 md:opacity-0 group-hover/slider:opacity-100 border border-white/10 cursor-pointer z-20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                    </button>
+                                    <div class="absolute top-3 left-1/2 -translate-x-1/2 flex space-x-2 z-20" id="clipDots"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CREDENTIALS -->
+        <section class="py-24 container mx-auto px-6 relative z-10">
+            <h2 class="font-heading text-center text-3xl md:text-4xl mb-16 text-white drop-shadow-lg">Credentials & Docs</h2>
+            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-lg overflow-hidden shadow-2xl">
+                
+                <div class="bg-dark/90 backdrop-blur-sm p-8 md:p-12 text-center hover:bg-dark transition duration-300">
+                    <div class="text-gold text-xs tracking-[0.2em] uppercase mb-2">Verified</div>
+                    <div class="text-3xl md:text-4xl font-heading font-bold text-white mb-6 pt-4">Certification</div>
+                    <p class="text-neutral-300 text-sm mb-8 h-auto md:h-12">Official recognition of my foundational technical skills and commitment to continuous learning.</p>
+                    
+                    <ul class="text-left space-y-4 text-sm text-neutral-300 mb-10 mx-auto max-w-[200px]">
+                        <li class="flex gap-3 text-neutral-400"><span class="text-gold">✓</span> Technical Proficiency</li>
+                        <li class="flex gap-3 text-neutral-400"><span class="text-gold">✓</span> Industry Standard</li>
+                    </ul>
+                    
+                    <button onclick="openModal('certModal')" class="block w-full border border-white/20 text-white py-3 text-xs font-bold tracking-widest hover:bg-white hover:text-black transition bg-black/50">
+                        VIEW CERTIFICATE
+                    </button>
+                </div>
+
+                <div class="bg-dark/90 backdrop-blur-sm p-8 md:p-12 text-center hover:bg-dark transition duration-300 relative">
+                    <div class="absolute top-0 right-0 bg-gold text-black text-[10px] font-bold px-3 py-1 uppercase tracking-widest">Hire Me</div>
+                    <div class="text-gold text-xs tracking-[0.2em] uppercase mb-2">Full Overview</div>
+                    <div class="text-2xl md:text-4xl font-heading font-bold text-white mb-6 pt-4 leading-tight">Resume</div>
+                    <p class="text-neutral-300 text-sm mb-8 h-auto md:h-12">A complete breakdown of my background, skills, tools, and the services I can offer your business.</p>
+                    
+                    <ul class="text-left space-y-4 text-sm text-neutral-300 mb-10 mx-auto max-w-[200px]">
+                        <li class="flex gap-3 text-neutral-400"><span class="text-gold">✓</span> Services Offered</li>
+                        <li class="flex gap-3 text-neutral-400"><span class="text-gold">✓</span> Tools & Software</li>
+                    </ul>
+                    
+                    <button onclick="openModal('resumeModal')" class="block w-full bg-gold text-black py-3 text-xs font-bold tracking-widest hover:bg-white transition">
+                        VIEW OVERVIEW
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="py-20 text-center border-t border-white/10 relative z-10 bg-dark/80 backdrop-blur-sm">
+            <h2 class="font-heading text-2xl mb-8 drop-shadow-md">Let's Work Together</h2>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=jhon.emerwin05@gmail.com" target="_blank" class="inline-block bg-white text-black px-12 py-4 text-xs font-bold tracking-[0.2em] hover:bg-gold transition duration-300">
+                SEND AN EMAIL
+            </a>
+            <p class="mt-12 text-neutral-500 text-xs tracking-widest drop-shadow-md">
+                © 2026 Emerwin. ALL RIGHTS RESERVED.
+            </p>
+        </footer>
+
+    </main>
+
+    <div id="gridModal" class="fixed inset-0 z-[110] hidden opacity-0 transition-opacity duration-500 flex items-center justify-center p-4">
+        <div onclick="closeGrid()" class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer"></div>
+        <div id="gridContent" class="relative z-10 w-full max-w-5xl max-h-[90vh] bg-[#0f1014] border border-gold/30 shadow-2xl transform scale-95 transition-transform duration-500 flex flex-col">
+            <div class="flex justify-between items-center p-5 border-b border-white/10">
+                <div>
+                    <div class="text-[10px] text-gold tracking-[0.3em] uppercase mb-1">All Samples</div>
+                    <h2 class="font-heading text-2xl text-white">Short-Form Clips</h2>
+                </div>
+                <button onclick="closeGrid()" class="text-white/50 hover:text-gold transition text-2xl leading-none">✕</button>
+            </div>
+            <div id="clipGrid" class="p-5 overflow-y-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        </div>
+    </div>
+
+    <div id="certModal" class="fixed inset-0 z-[110] hidden opacity-0 transition-opacity duration-500 flex items-center justify-center p-4">
+        <div onclick="closeModal('certModal')" class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer"></div>
+        <div id="certContent" class="relative z-10 w-full max-w-3xl bg-[#0f1014] border border-gold/30 shadow-2xl transform scale-95 transition-transform duration-500 p-2">
+            <button onclick="closeModal('certModal')" class="absolute -top-12 right-0 md:-right-8 text-white hover:text-gold transition text-3xl">✕</button>
+            <div class="relative w-full aspect-[4/3] bg-neutral-900 flex items-center justify-center overflow-hidden">
+                <img src="certificate.jpg" alt="Certification Document" class="w-full h-full object-contain">
+            </div>
+        </div>
+    </div>
+
+    <div id="resumeModal" class="fixed inset-0 z-[110] hidden opacity-0 transition-opacity duration-500 flex items-center justify-center p-4">
+        <div onclick="closeModal('resumeModal')" class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer"></div>
+        <div id="resumeContent" class="relative z-10 w-full max-w-4xl bg-[#0f1014] border border-gold/30 shadow-2xl transform scale-95 transition-transform duration-500 flex flex-col md:flex-row overflow-hidden h-auto max-h-[90vh] overflow-y-auto md:h-[80vh] md:overflow-hidden">
+            
+            <button onclick="closeModal('resumeModal')" class="md:hidden absolute top-3 right-3 text-white z-[150] bg-black/80 w-8 h-8 rounded-full flex items-center justify-center leading-none border border-white/20">✕</button>
+
+            <div class="w-full md:w-1/2 bg-neutral-900 relative min-h-[250px] md:min-h-0 md:h-full border-b md:border-b-0 md:border-r border-white/5 flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 flex flex-col md:hidden items-center justify-center p-8 text-center bg-black/40 z-10">
+                    <div class="text-gold mb-4 opacity-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <div class="text-[10px] text-gold tracking-widest uppercase mb-2">Secure Document</div>
+                    <p class="text-neutral-500 text-xs max-w-xs mx-auto font-mono">
+                        Direct viewing is disabled to prevent mobile errors. Please use the button below to safely download the full file.
+                    </p>
+                </div>
+                <iframe id="desktopPdfViewer" data-src="Resume1.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="Resume Preview" class="hidden md:block absolute inset-0 w-full h-full border-none"></iframe>
+            </div>
+
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center h-auto md:h-full">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <div class="text-[10px] text-gold tracking-[0.3em] uppercase mb-2">Resume</div>
+                        <h2 class="font-heading text-3xl md:text-4xl text-white mb-2">Jhon Emerwin</h2>
+                    </div>
+                    <button onclick="closeModal('resumeModal')" class="hidden md:block text-white/50 hover:text-gold transition text-2xl leading-none">&times;</button>
+                </div>
+                <p class="font-body text-neutral-400 text-sm leading-relaxed mb-8 border-l border-gold/30 pl-4">
+                    A comprehensive breakdown of my skills, tools, and the video editing and virtual assistant services I offer.
+                </p>
+                <a href="Emerwin_Resume.pdf" download class="w-full flex items-center justify-center gap-3 bg-gold text-black py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-white transition duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    Download PDF Document
+                </a>
+                <p class="text-center text-[10px] text-neutral-600 mt-4 tracking-widest uppercase font-mono">
+                    File Format: PDF • Size: ~1MB
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(modalId.replace('Modal', 'Content'));
+            modal.classList.remove('hidden');
+            
+            if (modalId === 'resumeModal' && window.innerWidth >= 768) {
+                const iframe = document.getElementById('desktopPdfViewer');
+                if (!iframe.src || iframe.src === window.location.href) {
+                    iframe.src = iframe.getAttribute('data-src');
+                }
+            }
+
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(modalId.replace('Modal', 'Content'));
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 500);
+        }
+
+        // --- CLIP SLIDER ---
+        const clipSlides = document.querySelectorAll('.clip-slide');
+        const clipDots = document.getElementById('clipDots');
+        const clipBadge = document.getElementById('clipBadge');
+        let clipIndex = 0;
+
+        clipSlides.forEach(() => {
+            const d = document.createElement('div');
+            d.className = 'h-1 w-2 bg-neutral-700 rounded-full transition-all duration-300';
+            clipDots.appendChild(d);
+        });
+
+        function showClip(i) {
+            clipSlides.forEach(sl => {
+                sl.classList.add('hidden');
+                const v = sl.querySelector('video');
+                if (v) v.pause();
+            });
+            clipSlides[i].classList.remove('hidden');
+            [...clipDots.children].forEach((d, n) => {
+                d.className = 'h-1 rounded-full transition-all duration-300 ' + (n === i ? 'w-8 bg-gold' : 'w-2 bg-neutral-700');
+            });
+            clipBadge.textContent = 'CLIP-' + String(i + 1).padStart(2, '0');
+        }
+
+        function changeClip(dir) {
+            clipIndex = (clipIndex + dir + clipSlides.length) % clipSlides.length;
+            showClip(clipIndex);
+        }
+        showClip(0);
+
+        // --- CLIP GRID POPUP ---
+        let gridBuilt = false;
+
+        function openGrid() {
+            clipSlides.forEach(sl => { const v = sl.querySelector('video'); if (v) v.pause(); });
+            if (!gridBuilt) {
+                const grid = document.getElementById('clipGrid');
+                clipSlides.forEach(sl => {
+                    const src = sl.querySelector('video').getAttribute('src');
+                    const wrap = document.createElement('div');
+                    wrap.className = 'relative aspect-[9/16] bg-black rounded overflow-hidden border border-white/10 hover:border-gold/40 transition';
+                    const v = document.createElement('video');
+                    v.src = src.includes('#') ? src : src + '#t=0.1';
+                    v.className = 'absolute inset-0 w-full h-full object-cover';
+                    v.controls = true;
+                    v.playsInline = true;
+                    v.preload = 'metadata';
+                    v.addEventListener('play', () => {
+                        grid.querySelectorAll('video').forEach(o => { if (o !== v) o.pause(); });
+                    });
+                    wrap.appendChild(v);
+                    grid.appendChild(wrap);
+                });
+                gridBuilt = true;
+            }
+            openModal('gridModal');
+        }
+
+        function closeGrid() {
+            document.querySelectorAll('#clipGrid video').forEach(v => v.pause());
+            closeModal('gridModal');
+        }
+
+        // --- INTERACTIVE PROFILE PICTURE PHYSICS ---
+        const profilePic = document.getElementById('profile-pic');
+        const container = document.getElementById('profile-container');
+        
+        let isDragging = false;
+        let pos = { x: 0, y: 0 };
+        let vel = { x: 0, y: 0 };
+        let lastMousePos = { x: 0, y: 0 };
+        let lastTime = 0;
+        let animationFrame;
+
+        profilePic.ondragstart = function() { return false; };
+
+        profilePic.addEventListener('mousedown', dragStart);
+        profilePic.addEventListener('touchstart', dragStart, {passive: false});
+        window.addEventListener('mousemove', drag);
+        window.addEventListener('touchmove', drag, {passive: false});
+        window.addEventListener('mouseup', dragEnd);
+        window.addEventListener('touchend', dragEnd);
+
+        function dragStart(e) {
+            isDragging = true;
+            profilePic.style.cursor = 'grabbing';
+            profilePic.style.transition = 'none'; 
+            container.classList.add('is-moving');
+            
+            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            
+            lastMousePos = { x: clientX, y: clientY };
+            lastTime = performance.now();
+            cancelAnimationFrame(animationFrame); 
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            if (e.cancelable) e.preventDefault(); 
+            
+            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            
+            let dx = clientX - lastMousePos.x;
+            let dy = clientY - lastMousePos.y;
+            
+            pos.x += dx;
+            pos.y += dy;
+            
+            profilePic.style.transform = `translate(${pos.x}px, ${pos.y}px) scale(1.05)`;
+            
+            let now = performance.now();
+            let dt = Math.max(1, now - lastTime); 
+            
+            vel.x = (dx / dt) * 15; 
+            vel.y = (dy / dt) * 15;
+            
+            lastMousePos = { x: clientX, y: clientY };
+            lastTime = now;
+        }
+
+        function dragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            profilePic.style.cursor = 'grab';
+            animationFrame = requestAnimationFrame(physicsLoop);
+        }
+
+        function physicsLoop() {
+            if (isDragging) return;
+            
+            vel.x *= 0.985; 
+            vel.y *= 0.985;
+            
+            pos.x += vel.x;
+            pos.y += vel.y;
+
+            const rect = profilePic.getBoundingClientRect();
+            const bounciness = -0.95; 
+            
+            if (rect.right > window.innerWidth && vel.x > 0) {
+                pos.x -= (rect.right - window.innerWidth); 
+                vel.x *= bounciness; 
+            }
+            if (rect.left < 0 && vel.x < 0) {
+                pos.x += Math.abs(rect.left); 
+                vel.x *= bounciness;
+            }
+            if (rect.bottom > window.innerHeight && vel.y > 0) {
+                pos.y -= (rect.bottom - window.innerHeight); 
+                vel.y *= bounciness;
+            }
+            if (rect.top < 0 && vel.y < 0) {
+                pos.y += Math.abs(rect.top);
+                vel.y *= bounciness;
+            }
+            
+            profilePic.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+            
+            if (Math.abs(vel.x) > 0.1 || Math.abs(vel.y) > 0.1) {
+                animationFrame = requestAnimationFrame(physicsLoop);
+            } else {
+                 profilePic.style.transition = 'transform 0.3s ease'; 
+                 container.classList.remove('is-moving');
+            }
+        }
+    </script>
+</body>
+</html>
