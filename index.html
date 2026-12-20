@@ -96,6 +96,12 @@
             animation: orbit-unspin 25s linear infinite;
         }
         @keyframes orbit-unspin { 100% { transform: rotate(-360deg); } }
+
+        /* --- PERFORMANCE --- */
+        .orbit-system { will-change: transform; }
+        .orbit-paused .orbit-system,
+        .orbit-paused .node-inner,
+        .marquee-paused .marquee-content { animation-play-state: paused; }
     </style>
 </head>
 <body class="bg-dark text-white font-body selection:bg-gold selection:text-black antialiased relative overflow-x-hidden w-full">
@@ -106,7 +112,7 @@
             PRECISION
         </div>
 
-        <nav class="fixed w-full z-50 bg-dark/80 backdrop-blur-md border-b border-white/10">
+        <nav class="fixed w-full z-50 bg-dark/95 border-b border-white/10">
             <div class="container mx-auto px-6 py-4 flex justify-between items-center">
                 <a href="https://mail.google.com/mail/?view=cm&fs=1&to=jhon.emerwin05@gmail.com" target="_blank" class="text-xs tracking-[0.2em] uppercase hover:text-gold transition duration-300">
                     Contact Me
@@ -118,19 +124,19 @@
         <header class="relative min-h-screen flex flex-col justify-center items-center text-center px-4 overflow-hidden pt-10 z-10 w-full">
             
             <div class="absolute inset-0 flex justify-center items-center pointer-events-none z-0 overflow-hidden">
-                <div class="w-[150%] md:w-[120vw] h-[60vh] backdrop-blur-lg bg-dark/40" style="-webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%); mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);"></div>
+                <div class="w-[150%] md:w-[120vw] h-[60vh] backdrop-blur-lg bg-dark/40" id="heroBlur" style="-webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%); mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);"></div>
             </div>
 
             <div class="relative z-10 fade-in" style="animation-delay: 0.2s;">
-                <p class="text-gold text-sm tracking-[0.3em] uppercase mb-4 drop-shadow-md">Virtual Assistant & Video Editor</p>
-                <h1 class="font-heading text-5xl md:text-7xl lg:text-8xl mb-6 leading-tight drop-shadow-2xl">
+                <p class="text-gold text-sm tracking-[0.3em] uppercase mb-4">Virtual Assistant & Video Editor</p>
+                <h1 class="font-heading text-5xl md:text-7xl lg:text-8xl mb-6 leading-tight">
                     Clips That Stop <br> <span class="text-gold">THE SCROLL.</span>
                 </h1>
-                <p class="text-neutral-400 max-w-lg mx-auto text-sm md:text-base leading-relaxed mb-10 drop-shadow-md">
+                <p class="text-neutral-400 max-w-lg mx-auto text-sm md:text-base leading-relaxed mb-10">
                     I help creators and busy business owners with short-form video editing, long-form edits, and reliable day-to-day admin support.
                     <br>Fast turnaround, clear communication, and polished results you can count on.
                 </p>
-                <a href="#work" class="inline-block border border-gold bg-dark/50 backdrop-blur-sm text-gold px-10 py-3 text-xs tracking-[0.2em] hover:bg-gold hover:text-black transition duration-300 uppercase">
+                <a href="#work" class="inline-block border border-gold bg-dark/50 text-gold px-10 py-3 text-xs tracking-[0.2em] hover:bg-gold hover:text-black transition duration-300 uppercase">
                     View Samples
                 </a>
             </div>
@@ -144,7 +150,7 @@
         </div>
 
         <!-- ABOUT -->
-        <section id="about" class="py-24 container mx-auto px-6 max-w-4xl relative z-10 bg-dark/40 backdrop-blur-sm rounded-3xl mt-12 mb-12 border border-white/5">
+        <section id="about" class="py-24 container mx-auto px-6 max-w-4xl relative z-10 bg-dark/40 rounded-3xl mt-12 mb-12 border border-white/5">
             
             <div class="flex justify-center mt-16 mb-40 relative z-50">
                 <div class="w-32 h-32 md:w-40 md:h-40 relative" id="profile-container">
@@ -170,7 +176,7 @@
                 <h2 class="font-heading text-3xl text-white">About Me</h2>
                 <div class="w-16 h-1 bg-gold mx-auto"></div>
                 
-                <div class="text-neutral-300 leading-relaxed text-lg space-y-6 drop-shadow-md">
+                <div class="text-neutral-300 leading-relaxed text-lg space-y-6">
                     <p>Hi, I'm Jhon Emerwin, a virtual assistant and video editor who turns raw footage into short, engaging clips made for Reels, TikTok, and YouTube Shorts.</p>
                     <p>My specialty is short-form editing: strong hooks, clean cuts, captions, and pacing that keeps people watching. I can also handle long-form videos, and I support your day-to-day with scheduling, file organization, inbox help, and documents so your work stays on track.</p>
                     <p>I'm a fast, adaptable learner, always ready to pick up the tools and skills your business needs.</p>
@@ -178,7 +184,7 @@
             </div>
 
             <div class="border-t border-white/10 pt-16">
-                <h3 class="text-center text-gold text-xs tracking-[0.2em] uppercase mb-10 drop-shadow-md">Technical Arsenal</h3>
+                <h3 class="text-center text-gold text-xs tracking-[0.2em] uppercase mb-10">Technical Arsenal</h3>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
                     <div class="texture-rough border border-white/10 p-6 rounded hover:border-gold/40 transition duration-300 shadow-xl">
                         <div class="font-bold text-white mb-1">CapCut</div>
@@ -201,21 +207,21 @@
         </section>
 
         <!-- WORK: single portrait showcase (template) -->
-        <section id="work" class="py-24 bg-neutral-900/80 relative z-10 border-y border-white/5 backdrop-blur-md">
+        <section id="work" class="py-24 bg-neutral-900/80 relative z-10 border-y border-white/5">
             <div class="container mx-auto px-6">
-                <h2 class="font-heading text-center text-3xl mb-16 tracking-widest text-white drop-shadow-lg">Sample Work</h2>
+                <h2 class="font-heading text-center text-3xl mb-16 tracking-widest text-white">Sample Work</h2>
 
                 <div class="group relative grid md:grid-cols-2 gap-10 items-center">
                     
                     <div class="md:order-1 space-y-6 md:text-right">
-                        <div class="text-gold text-xs tracking-[0.2em] uppercase drop-shadow-md">Short-Form Video</div>
-                        <h3 class="font-heading text-3xl drop-shadow-lg">Featured Clips</h3>
+                        <div class="text-gold text-xs tracking-[0.2em] uppercase">Short-Form Video</div>
+                        <h3 class="font-heading text-3xl">Featured Clips</h3>
                         <!-- EDIT: change this text anytime -->
-                        <p class="text-neutral-300 leading-relaxed drop-shadow-md">
+                        <p class="text-neutral-300 leading-relaxed">
                             A selection of my short-form edits, built for Reels, TikTok, and YouTube Shorts. Expect strong hooks, tight cuts, dynamic captions, and sound design that keeps viewers watching to the last second. Swipe through to see my style, pacing, and range.
                         </p>
                         <div class="pt-4 flex flex-col md:items-end gap-2">
-                            <button onclick="openGrid()" class="text-white text-xs border-b border-white pb-1 hover:text-gold hover:border-gold transition inline-block drop-shadow-md">
+                            <button onclick="openGrid()" class="text-white text-xs border-b border-white pb-1 hover:text-gold hover:border-gold transition inline-block">
                                 VIEW MORE SAMPLES
                             </button>
                         </div>
@@ -279,10 +285,10 @@
                                         <video src="Jessie 2.mp4#t=0.1" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata"></video>
                                     </div>
 
-                                    <button onclick="changeClip(-1)" aria-label="left" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-gold text-white hover:text-black p-2 rounded-full backdrop-blur-sm transition-all opacity-100 md:opacity-0 group-hover/slider:opacity-100 border border-white/10 cursor-pointer z-20">
+                                    <button onclick="changeClip(-1)" aria-label="left" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-gold text-white hover:text-black p-2 rounded-full transition-all opacity-100 md:opacity-0 group-hover/slider:opacity-100 border border-white/10 cursor-pointer z-20">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                                     </button>
-                                    <button onclick="changeClip(1)" aria-label="right" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-gold text-white hover:text-black p-2 rounded-full backdrop-blur-sm transition-all opacity-100 md:opacity-0 group-hover/slider:opacity-100 border border-white/10 cursor-pointer z-20">
+                                    <button onclick="changeClip(1)" aria-label="right" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-gold text-white hover:text-black p-2 rounded-full transition-all opacity-100 md:opacity-0 group-hover/slider:opacity-100 border border-white/10 cursor-pointer z-20">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                                     </button>
                                     <div class="absolute top-3 left-1/2 -translate-x-1/2 flex space-x-2 z-20" id="clipDots"></div>
@@ -297,10 +303,10 @@
 
         <!-- CREDENTIALS -->
         <section class="py-24 container mx-auto px-6 relative z-10">
-            <h2 class="font-heading text-center text-3xl md:text-4xl mb-16 text-white drop-shadow-lg">Credentials & Docs</h2>
+            <h2 class="font-heading text-center text-3xl md:text-4xl mb-16 text-white">Credentials & Docs</h2>
             <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-lg overflow-hidden shadow-2xl">
                 
-                <div class="bg-dark/90 backdrop-blur-sm p-8 md:p-12 text-center hover:bg-dark transition duration-300">
+                <div class="bg-dark/90 p-8 md:p-12 text-center hover:bg-dark transition duration-300">
                     <div class="text-gold text-xs tracking-[0.2em] uppercase mb-2">Verified</div>
                     <div class="text-3xl md:text-4xl font-heading font-bold text-white mb-6 pt-4">Certification</div>
                     <p class="text-neutral-300 text-sm mb-8 h-auto md:h-12">Official recognition of my foundational technical skills and commitment to continuous learning.</p>
@@ -315,7 +321,7 @@
                     </button>
                 </div>
 
-                <div class="bg-dark/90 backdrop-blur-sm p-8 md:p-12 text-center hover:bg-dark transition duration-300 relative">
+                <div class="bg-dark/90 p-8 md:p-12 text-center hover:bg-dark transition duration-300 relative">
                     <div class="absolute top-0 right-0 bg-gold text-black text-[10px] font-bold px-3 py-1 uppercase tracking-widest">Hire Me</div>
                     <div class="text-gold text-xs tracking-[0.2em] uppercase mb-2">Full Overview</div>
                     <div class="text-2xl md:text-4xl font-heading font-bold text-white mb-6 pt-4 leading-tight">Resume</div>
@@ -334,12 +340,12 @@
             </div>
         </section>
 
-        <footer class="py-20 text-center border-t border-white/10 relative z-10 bg-dark/80 backdrop-blur-sm">
-            <h2 class="font-heading text-2xl mb-8 drop-shadow-md">Let's Work Together</h2>
+        <footer class="py-20 text-center border-t border-white/10 relative z-10 bg-dark/80">
+            <h2 class="font-heading text-2xl mb-8">Let's Work Together</h2>
             <a href="https://mail.google.com/mail/?view=cm&fs=1&to=jhon.emerwin05@gmail.com" target="_blank" class="inline-block bg-white text-black px-12 py-4 text-xs font-bold tracking-[0.2em] hover:bg-gold transition duration-300">
                 SEND AN EMAIL
             </a>
-            <p class="mt-12 text-neutral-500 text-xs tracking-widest drop-shadow-md">
+            <p class="mt-12 text-neutral-500 text-xs tracking-widest">
                 © 2026 Emerwin. ALL RIGHTS RESERVED.
             </p>
         </footer>
@@ -347,7 +353,7 @@
     </main>
 
     <div id="gridModal" class="fixed inset-0 z-[110] hidden opacity-0 transition-opacity duration-500 flex items-center justify-center p-4">
-        <div onclick="closeGrid()" class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer"></div>
+        <div onclick="closeGrid()" class="absolute inset-0 bg-black/95 cursor-pointer"></div>
         <div id="gridContent" class="relative z-10 w-full max-w-5xl max-h-[90vh] bg-[#0f1014] border border-gold/30 shadow-2xl transform scale-95 transition-transform duration-500 flex flex-col">
             <div class="flex justify-between items-center p-5 border-b border-white/10">
                 <div>
@@ -361,7 +367,7 @@
     </div>
 
     <div id="certModal" class="fixed inset-0 z-[110] hidden opacity-0 transition-opacity duration-500 flex items-center justify-center p-4">
-        <div onclick="closeModal('certModal')" class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer"></div>
+        <div onclick="closeModal('certModal')" class="absolute inset-0 bg-black/95 cursor-pointer"></div>
         <div id="certContent" class="relative z-10 w-full max-w-3xl bg-[#0f1014] border border-gold/30 shadow-2xl transform scale-95 transition-transform duration-500 p-2">
             <button onclick="closeModal('certModal')" class="absolute -top-12 right-0 md:-right-8 text-white hover:text-gold transition text-3xl">✕</button>
             <div class="relative w-full aspect-[4/3] bg-neutral-900 flex items-center justify-center overflow-hidden">
@@ -371,7 +377,7 @@
     </div>
 
     <div id="resumeModal" class="fixed inset-0 z-[110] hidden opacity-0 transition-opacity duration-500 flex items-center justify-center p-4">
-        <div onclick="closeModal('resumeModal')" class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer"></div>
+        <div onclick="closeModal('resumeModal')" class="absolute inset-0 bg-black/95 cursor-pointer"></div>
         <div id="resumeContent" class="relative z-10 w-full max-w-4xl bg-[#0f1014] border border-gold/30 shadow-2xl transform scale-95 transition-transform duration-500 flex flex-col md:flex-row overflow-hidden h-auto max-h-[90vh] overflow-y-auto md:h-[80vh] md:overflow-hidden">
             
             <button onclick="closeModal('resumeModal')" class="md:hidden absolute top-3 right-3 text-white z-[150] bg-black/80 w-8 h-8 rounded-full flex items-center justify-center leading-none border border-white/20">✕</button>
@@ -454,6 +460,11 @@
             clipDots.appendChild(d);
         });
 
+        clipSlides.forEach((sl, i) => {
+            const v = sl.querySelector('video');
+            if (v && i > 0) v.preload = 'none';
+        });
+
         function showClip(i) {
             clipSlides.forEach(sl => {
                 sl.classList.add('hidden');
@@ -465,6 +476,8 @@
                 d.className = 'h-1 rounded-full transition-all duration-300 ' + (n === i ? 'w-8 bg-gold' : 'w-2 bg-neutral-700');
             });
             clipBadge.textContent = 'CLIP-' + String(i + 1).padStart(2, '0');
+            const cur = clipSlides[i].querySelector('video');
+            if (cur && cur.preload === 'none') { cur.preload = 'metadata'; cur.load(); }
         }
 
         function changeClip(dir) {
@@ -509,106 +522,123 @@
         // --- INTERACTIVE PROFILE PICTURE PHYSICS ---
         const profilePic = document.getElementById('profile-pic');
         const container = document.getElementById('profile-container');
-        
+
         let isDragging = false;
+        let pendingFrame = false;
+        let animationFrame;
         let pos = { x: 0, y: 0 };
         let vel = { x: 0, y: 0 };
-        let lastMousePos = { x: 0, y: 0 };
+        let lastPointer = { x: 0, y: 0 };
         let lastTime = 0;
-        let animationFrame;
+        let lastPhys = 0;
 
         profilePic.ondragstart = function() { return false; };
+        profilePic.addEventListener('pointerdown', dragStart);
+        profilePic.addEventListener('pointermove', drag);
+        profilePic.addEventListener('pointerup', dragEnd);
+        profilePic.addEventListener('pointercancel', dragEnd);
 
-        profilePic.addEventListener('mousedown', dragStart);
-        profilePic.addEventListener('touchstart', dragStart, {passive: false});
-        window.addEventListener('mousemove', drag);
-        window.addEventListener('touchmove', drag, {passive: false});
-        window.addEventListener('mouseup', dragEnd);
-        window.addEventListener('touchend', dragEnd);
+        function render(scale) {
+            profilePic.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${scale})`;
+        }
 
         function dragStart(e) {
             isDragging = true;
+            profilePic.setPointerCapture(e.pointerId);
             profilePic.style.cursor = 'grabbing';
-            profilePic.style.transition = 'none'; 
+            profilePic.style.transition = 'none';
             container.classList.add('is-moving');
-            
-            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-            
-            lastMousePos = { x: clientX, y: clientY };
+            lastPointer = { x: e.clientX, y: e.clientY };
             lastTime = performance.now();
-            cancelAnimationFrame(animationFrame); 
+            vel = { x: 0, y: 0 };
+            cancelAnimationFrame(animationFrame);
         }
 
         function drag(e) {
             if (!isDragging) return;
-            if (e.cancelable) e.preventDefault(); 
-            
-            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-            
-            let dx = clientX - lastMousePos.x;
-            let dy = clientY - lastMousePos.y;
-            
+            const dx = e.clientX - lastPointer.x;
+            const dy = e.clientY - lastPointer.y;
             pos.x += dx;
             pos.y += dy;
-            
-            profilePic.style.transform = `translate(${pos.x}px, ${pos.y}px) scale(1.05)`;
-            
-            let now = performance.now();
-            let dt = Math.max(1, now - lastTime); 
-            
-            vel.x = (dx / dt) * 15; 
+
+            const now = performance.now();
+            const dt = Math.max(1, now - lastTime);
+            vel.x = (dx / dt) * 15;
             vel.y = (dy / dt) * 15;
-            
-            lastMousePos = { x: clientX, y: clientY };
+            lastPointer = { x: e.clientX, y: e.clientY };
             lastTime = now;
+
+            if (!pendingFrame) {
+                pendingFrame = true;
+                requestAnimationFrame(() => { pendingFrame = false; render(1.05); });
+            }
         }
 
         function dragEnd() {
             if (!isDragging) return;
             isDragging = false;
             profilePic.style.cursor = 'grab';
+            if (performance.now() - lastTime > 80) { vel.x = 0; vel.y = 0; }
+            lastPhys = performance.now();
             animationFrame = requestAnimationFrame(physicsLoop);
         }
 
-        function physicsLoop() {
+        function physicsLoop(now) {
             if (isDragging) return;
-            
-            vel.x *= 0.985; 
-            vel.y *= 0.985;
-            
-            pos.x += vel.x;
-            pos.y += vel.y;
+            const f = Math.min(50, Math.max(0, now - lastPhys)) / 16.67;
+            lastPhys = now;
+
+            const friction = Math.pow(0.985, f);
+            vel.x *= friction;
+            vel.y *= friction;
+            pos.x += vel.x * f;
+            pos.y += vel.y * f;
 
             const rect = profilePic.getBoundingClientRect();
-            const bounciness = -0.95; 
-            
+            const bounciness = -0.95;
+
             if (rect.right > window.innerWidth && vel.x > 0) {
-                pos.x -= (rect.right - window.innerWidth); 
-                vel.x *= bounciness; 
+                pos.x -= (rect.right - window.innerWidth);
+                vel.x *= bounciness;
             }
             if (rect.left < 0 && vel.x < 0) {
-                pos.x += Math.abs(rect.left); 
+                pos.x += Math.abs(rect.left);
                 vel.x *= bounciness;
             }
             if (rect.bottom > window.innerHeight && vel.y > 0) {
-                pos.y -= (rect.bottom - window.innerHeight); 
+                pos.y -= (rect.bottom - window.innerHeight);
                 vel.y *= bounciness;
             }
             if (rect.top < 0 && vel.y < 0) {
                 pos.y += Math.abs(rect.top);
                 vel.y *= bounciness;
             }
-            
-            profilePic.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-            
+
             if (Math.abs(vel.x) > 0.1 || Math.abs(vel.y) > 0.1) {
+                render(1.05);
                 animationFrame = requestAnimationFrame(physicsLoop);
             } else {
-                 profilePic.style.transition = 'transform 0.3s ease'; 
-                 container.classList.remove('is-moving');
+                profilePic.style.transition = 'transform 0.3s ease';
+                render(1);
+                container.classList.remove('is-moving');
             }
+        }
+
+        // --- PAUSE ANIMATIONS WHEN OFF-SCREEN ---
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                entries.forEach(en => container.classList.toggle('orbit-paused', !en.isIntersecting));
+            }, { rootMargin: '200px' }).observe(container);
+
+            const marquee = document.querySelector('.marquee-container');
+            new IntersectionObserver(entries => {
+                entries.forEach(en => marquee.classList.toggle('marquee-paused', !en.isIntersecting));
+            }).observe(marquee);
+
+            const heroBlur = document.getElementById('heroBlur');
+            new IntersectionObserver(entries => {
+                entries.forEach(en => { heroBlur.style.visibility = en.isIntersecting ? 'visible' : 'hidden'; });
+            }).observe(document.querySelector('header'));
         }
     </script>
 </body>
